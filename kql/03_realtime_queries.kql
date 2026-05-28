@@ -1,0 +1,71 @@
+// ── Real-Time Dashboard Queries ───────────────────────────────────────────────
+// Copy-paste any of these into your Fabric KQL Queryset or pin to a dashboard
+
+
+// Events per minute (last 30 mins) — time chart
+OrderEvents
+| where event_timestamp > ago(30m)
+| summarize event_count = count() by bin(event_timestamp, 1m), event_type
+| render timechart
+
+
+// Live revenue by state — bar chart
+OrderEvents
+| where event_type == "order_placed"
+| summarize
+    total_revenue   = sum(payment_value),
+    total_orders    = count(),
+    avg_order_value = round(avg(payment_value), 2)
+  by customer_state
+| top 10 by total_revenue desc
+| render barchart
+
+
+// High-value orders alert (>R$500) in last 5 minutes
+OrderEvents
+| where event_timestamp > ago(5m)
+| where is_high_value == true
+| project event_timestamp, order_id, customer_state, product_category, payment_value
+| sort by payment_value desc
+
+
+// Order funnel — conversion across lifecycle stages
+OrderEvents
+| summarize count() by event_type
+| extend sort_order = case(
+    event_type == "order_placed",       1,
+    event_type == "payment_confirmed",  2,
+    event_type == "shipped",            3,
+    event_type == "out_for_delivery",   4,
+    event_type == "delivered",          5,
+    6
+  )
+| sort by sort_order asc
+| project event_type, count_
+
+
+// Revenue by category (last 1 hour) — pie chart
+OrderEvents
+| where event_timestamp > ago(1h)
+| where event_type == "order_placed"
+| summarize revenue = sum(payment_value) by product_category
+| sort by revenue desc
+| render piechart
+
+
+// Average review score by category
+OrderEvents
+| where event_type == "delivered"
+| where isnotnull(review_score)
+| summarize avg_review = round(avg(review_score), 2), deliveries = count()
+  by product_category
+| sort by avg_review desc
+
+
+// Tumbling window — 5-minute order buckets (last 2 hours)
+OrderEvents
+| where event_type == "order_placed"
+| where event_timestamp > ago(2h)
+| summarize orders = count(), revenue = sum(payment_value)
+  by bin(event_timestamp, 5m)
+| render timechart

@@ -1,0 +1,16 @@
+// JSON ingestion mapping — paste this into your Eventstream destination config
+// Maps the JSON payload fields to the KQL table columns
+
+.create table OrderEvents ingestion json mapping 'OrderEventsMapping'
+'['
+'  {"column":"event_id",         "path":"$.event_id",         "datatype":"string"},'
+'  {"column":"event_type",       "path":"$.event_type",       "datatype":"string"},'
+'  {"column":"order_id",         "path":"$.order_id",         "datatype":"string"},'
+'  {"column":"customer_state",   "path":"$.customer_state",   "datatype":"string"},'
+'  {"column":"product_category", "path":"$.product_category", "datatype":"string"},'
+'  {"column":"payment_type",     "path":"$.payment_type",     "datatype":"string"},'
+'  {"column":"payment_value",    "path":"$.payment_value",    "datatype":"real"},'
+'  {"column":"review_score",     "path":"$.review_score",     "datatype":"int"},'
+'  {"column":"is_high_value",    "path":"$.is_high_value",    "datatype":"bool"},'
+'  {"column":"event_timestamp",  "path":"$.event_timestamp",  "datatype":"datetime"}'
+']'

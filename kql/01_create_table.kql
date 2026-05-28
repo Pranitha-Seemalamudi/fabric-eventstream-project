@@ -1,0 +1,15 @@
+// Run this once in your KQL Queryset to create the OrderEvents table
+// Eventstream will auto-ingest into this table once the destination is configured
+
+.create table OrderEvents (
+    event_id:         string,
+    event_type:       string,
+    order_id:         string,
+    customer_state:   string,
+    product_category: string,
+    payment_type:     string,
+    payment_value:    real,
+    review_score:     int,
+    is_high_value:    bool,
+    event_timestamp:  datetime
+)
